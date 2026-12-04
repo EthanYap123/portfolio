@@ -1,0 +1,84 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1040 470" width="1040" height="470" role="img" aria-labelledby="t d">
+<title id="t">Pulse architecture</title>
+<desc id="d">The browser uses the Next.js web app on Vercel for the dashboard and public status pages. The web app calls the Fastify and Prisma API on Render, which stores accounts, monitors and history in Neon Postgres and syncs monitor config to the checker. The checker is a Cloudflare Worker on a five-minute cron with five shard Durable Objects that run HTTP checks against monitored URLs, keep each monitor's state and a buffer of results, send Discord alerts and flush results to Postgres hourly. A snapshot Durable Object serves status page data, so status pages never wait for the API or the database.</desc>
+<defs>
+<marker id="head" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#5c574f"/></marker>
+<marker id="tail" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#5c574f"/></marker>
+</defs>
+<rect width="1040" height="470" rx="18" fill="#f5f2ec"/>
+<g><rect x="24" y="24" width="200" height="125" rx="14" fill="#ffffff" stroke="#d9d4cb" stroke-width="1.4"/>
+<text x="40" y="46" font-family="'JetBrains Mono', Consolas, 'Courier New', monospace" font-size="10.5" letter-spacing=".8" fill="#94481a">CLIENT</text>
+<text x="40" y="67" font-family="'Instrument Sans', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="17" font-weight="600" fill="#1c1b18">Browser</text>
+<text x="40" y="94" font-family="'Instrument Sans', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" fill="#3d3a34">Dashboard for owners</text>
+<text x="40" y="113" font-family="'Instrument Sans', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" fill="#3d3a34">Public status pages</text>
+<text x="40" y="132" font-family="'Instrument Sans', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" fill="#3d3a34">for anyone</text>
+</g>
+<g><rect x="284" y="24" width="220" height="125" rx="14" fill="#ffffff" stroke="#d9d4cb" stroke-width="1.4"/>
+<text x="300" y="46" font-family="'JetBrains Mono', Consolas, 'Courier New', monospace" font-size="10.5" letter-spacing=".8" fill="#94481a">VERCEL</text>
+<text x="300" y="67" font-family="'Instrument Sans', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="17" font-weight="600" fill="#1c1b18">Next.js web</text>
+<text x="300" y="94" font-family="'Instrument Sans', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" fill="#3d3a34">Dashboard and /status/slug</text>
+<text x="300" y="113" font-family="'Instrument Sans', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" fill="#3d3a34">Rewrites /api/* so the</text>
+<text x="300" y="132" font-family="'Instrument Sans', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" fill="#3d3a34">session cookie is first-party</text>
+</g>
+<g><rect x="564" y="24" width="230" height="144" rx="14" fill="#ffffff" stroke="#d9d4cb" stroke-width="1.4"/>
+<text x="580" y="46" font-family="'JetBrains Mono', Consolas, 'Courier New', monospace" font-size="10.5" letter-spacing=".8" fill="#94481a">RENDER · DOCKER</text>
+<text x="580" y="67" font-family="'Instrument Sans', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="17" font-weight="600" fill="#1c1b18">Fastify + Prisma API</text>
+<text x="580" y="94" font-family="'Instrument Sans', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" fill="#3d3a34">argon2id passwords, sessions</text>
+<text x="580" y="113" font-family="'Instrument Sans', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" fill="#3d3a34">Projects, monitors, channels</text>
+<text x="580" y="132" font-family="'Instrument Sans', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" fill="#3d3a34">Tenant isolation, SSRF checks</text>
+<text x="580" y="151" font-family="'JetBrains Mono', Consolas, 'Courier New', monospace" font-size="11.5" fill="#3d3a34">GET /v1/monitors/:id/uptime</text>
+</g>
+<g><rect x="854" y="24" width="162" height="163" rx="14" fill="#ffffff" stroke="#d9d4cb" stroke-width="1.4"/>
+<text x="870" y="46" font-family="'JetBrains Mono', Consolas, 'Courier New', monospace" font-size="10.5" letter-spacing=".8" fill="#94481a">NEON</text>
+<text x="870" y="67" font-family="'Instrument Sans', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="17" font-weight="600" fill="#1c1b18">PostgreSQL</text>
+<text x="870" y="94" font-family="'Instrument Sans', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" fill="#3d3a34">monitors</text>
+<text x="870" y="113" font-family="'Instrument Sans', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" fill="#3d3a34">check_results</text>
+<text x="870" y="132" font-family="'Instrument Sans', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" fill="#3d3a34">check_rollups_*</text>
+<text x="870" y="151" font-family="'Instrument Sans', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" fill="#3d3a34">incidents</text>
+<text x="870" y="170" font-family="'Instrument Sans', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" fill="#3d3a34">alert_deliveries</text>
+</g>
+<g><rect x="284" y="290" width="510" height="156" rx="14" fill="#fbefe1" stroke="#b45a1f" stroke-width="1.4"/>
+<text x="300" y="312" font-family="'JetBrains Mono', Consolas, 'Courier New', monospace" font-size="10.5" letter-spacing=".8" fill="#94481a">CLOUDFLARE WORKERS · CRON */5</text>
+<text x="300" y="333" font-family="'Instrument Sans', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="17" font-weight="600" fill="#1c1b18">Checker Worker + Durable Objects</text>
+<text x="300" y="360" font-family="'Instrument Sans', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" fill="#3d3a34">5 shard objects: config, state machine and a buffer of</text>
+<text x="300" y="379" font-family="'Instrument Sans', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" fill="#3d3a34">results in SQLite, one tick at a time per shard</text>
+<text x="300" y="398" font-family="'Instrument Sans', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" fill="#3d3a34">Snapshot object: status page JSON, rebuilt hourly</text>
+<text x="300" y="417" font-family="'Instrument Sans', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" fill="#3d3a34">Incidents written to Postgres at once, checks hourly</text>
+</g>
+<g><rect x="24" y="300" width="200" height="106" rx="14" fill="#ffffff" stroke="#d9d4cb" stroke-width="1.4"/>
+<text x="40" y="322" font-family="'JetBrains Mono', Consolas, 'Courier New', monospace" font-size="10.5" letter-spacing=".8" fill="#94481a">TARGETS</text>
+<text x="40" y="343" font-family="'Instrument Sans', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="17" font-weight="600" fill="#1c1b18">Monitored URLs</text>
+<text x="40" y="370" font-family="'Instrument Sans', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" fill="#3d3a34">Your sites and APIs</text>
+<text x="40" y="389" font-family="'Instrument Sans', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" fill="#3d3a34">GET or HEAD</text>
+</g>
+<g><rect x="854" y="345" width="162" height="100" rx="14" fill="#ffffff" stroke="#d9d4cb" stroke-width="1.4"/>
+<text x="870" y="367" font-family="'JetBrains Mono', Consolas, 'Courier New', monospace" font-size="10.5" letter-spacing=".8" fill="#94481a">ALERTS</text>
+<text x="870" y="388" font-family="'Instrument Sans', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="17" font-weight="600" fill="#1c1b18">Discord</text>
+<text x="870" y="415" font-family="'Instrument Sans', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" fill="#3d3a34">Outage and recovery</text>
+<text x="870" y="434" font-family="'Instrument Sans', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" fill="#3d3a34">Cooldown for flapping</text>
+</g>
+<path d="M224 80 L284 80" fill="none" stroke="#5c574f" stroke-width="1.6" marker-end="url(#head)"/>
+<path d="M504 80 L564 80" fill="none" stroke="#5c574f" stroke-width="1.6" marker-end="url(#head)"/>
+<rect x="514" y="50" width="40" height="24" rx="7" fill="#f5f2ec"/>
+<text x="534" y="67" text-anchor="middle" font-family="'Instrument Sans', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" fill="#5c574f">REST</text>
+<path d="M794 80 L854 80" fill="none" stroke="#5c574f" stroke-width="1.6" marker-end="url(#head)"/>
+<rect x="807" y="50" width="33" height="24" rx="7" fill="#f5f2ec"/>
+<text x="824" y="67" text-anchor="middle" font-family="'Instrument Sans', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" fill="#5c574f">SQL</text>
+<path d="M680 168 L680 290" fill="none" stroke="#5c574f" stroke-width="1.6" marker-end="url(#head)"/>
+<rect x="615" y="216" width="129" height="24" rx="7" fill="#f5f2ec"/>
+<text x="680" y="233" text-anchor="middle" font-family="'Instrument Sans', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" fill="#5c574f">config sync (HMAC)</text>
+<path d="M394 149 L394 290" fill="none" stroke="#5c574f" stroke-width="1.6" stroke-dasharray="5 5" marker-end="url(#head)"/>
+<rect x="352" y="194" width="84" height="40" rx="7" fill="#f5f2ec"/>
+<text x="394" y="211" text-anchor="middle" font-family="'Instrument Sans', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" fill="#5c574f">status JSON</text>
+<text x="394" y="227" text-anchor="middle" font-family="'Instrument Sans', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" fill="#5c574f">ISR 60 s</text>
+<path d="M794 320 L935 320 L935 187" fill="none" stroke="#5c574f" stroke-width="1.6" marker-end="url(#head)"/>
+<rect x="825" y="230" width="91" height="40" rx="7" fill="#f5f2ec"/>
+<text x="870" y="247" text-anchor="middle" font-family="'Instrument Sans', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" fill="#5c574f">hourly flush</text>
+<text x="870" y="263" text-anchor="middle" font-family="'Instrument Sans', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" fill="#5c574f">+ incidents</text>
+<path d="M794 415 L854 415" fill="none" stroke="#5c574f" stroke-width="1.6" marker-end="url(#head)"/>
+<rect x="798" y="426" width="52" height="24" rx="7" fill="#f5f2ec"/>
+<text x="824" y="443" text-anchor="middle" font-family="'Instrument Sans', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" fill="#5c574f">alerts</text>
+<path d="M284 353 L224 353" fill="none" stroke="#5c574f" stroke-width="1.6" marker-end="url(#head)"/>
+<rect x="228" y="368" width="52" height="24" rx="7" fill="#f5f2ec"/>
+<text x="254" y="385" text-anchor="middle" font-family="'Instrument Sans', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" fill="#5c574f">checks</text>
+</svg>
