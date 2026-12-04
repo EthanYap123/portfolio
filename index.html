@@ -169,6 +169,8 @@ h1 em { white-space: nowrap; color: var(--accent); }
 .building-list strong { font-family: var(--serif); font-weight: 400; font-size: 26px; line-height: 1.1; }
 .building-list > li > span { font-size: 15px; line-height: 1.55; color: var(--ink-2); text-wrap: pretty; }
 .building-list .btn { margin-top: auto; }
+.building-list > li > .building-links { margin-top: auto; display: flex; flex-wrap: wrap; gap: 8px; }
+.building-links .btn { margin-top: 0; }
 
 .feature { display: grid; grid-template-columns: minmax(0,1fr); gap: 28px; padding: clamp(14px,2vw,24px); }
 .feature-media { display: flex; flex-direction: column; gap: 14px; }
@@ -478,25 +480,25 @@ footer div { display: flex; gap: 20px; }
     </div>
     <div class="building" id="building">
       <h3 class="group-title">Currently building</h3>
-      <p class="building-intro">Longer projects I’m working through in phases, with issues, pull requests and required CI checks. They aren’t finished yet, so follow along on GitHub.</p>
+      <p class="building-intro">Longer projects I’m working through in phases, with issues, pull requests and required CI checks. They aren’t finished yet, but each one is live, so try it or follow along on GitHub.</p>
       <ul class="building-list">
         <li class="card">
           <strong>Slotted</strong>
-          <span>A booking system for study rooms, courts and meeting rooms. Accounts, roles, conflict-free booking, blackouts and recurring bookings work, with 184 tests on the API. Waitlists, check-in and email are next.</span>
+          <span>A booking system for study rooms, courts and meeting rooms. Booking, waitlists, QR check-in, email alerts and analytics work, with 316 tests on the API. It’s now live, with staging updated on every merge. Demo accounts come next.</span>
           <ul class="tags" aria-label="Tech stack"><li>Spring Boot</li><li>Java 21</li><li>PostgreSQL</li><li>React</li><li>TypeScript</li></ul>
-          <a class="pill light btn" href="https://github.com/EthanYap123/slotted" target="_blank" rel="noopener">Source code ↗</a>
+          <span class="building-links"><a class="pill dark btn" href="https://slotted-pearl.vercel.app/" target="_blank" rel="noopener">Live app ↗</a><a class="pill light btn" href="https://github.com/EthanYap123/slotted" target="_blank" rel="noopener">Source code ↗</a></span>
         </li>
         <li class="card">
           <strong>Pulse</strong>
-          <span>Uptime monitoring with public status pages. Scheduled checks, incidents, Discord alerts and status pages work locally, and I’m now deploying it.</span>
+          <span>Uptime monitoring with public status pages. Scheduled checks, incidents, Discord alerts and status pages are live, with 330 unit tests, integration tests on Postgres and a Playwright end-to-end suite.</span>
           <ul class="tags" aria-label="Tech stack"><li>Next.js</li><li>Fastify</li><li>Prisma</li><li>Cloudflare Workers</li><li>PostgreSQL</li></ul>
-          <a class="pill light btn" href="https://github.com/EthanYap123/pulse" target="_blank" rel="noopener">Source code ↗</a>
+          <span class="building-links"><a class="pill dark btn" href="https://pulse-eta-sage.vercel.app/" target="_blank" rel="noopener">Live app ↗</a><a class="pill light btn" href="https://github.com/EthanYap123/pulse" target="_blank" rel="noopener">Source code ↗</a></span>
         </li>
         <li class="card">
           <strong>SG Transit Companion</strong>
-          <span>A mobile-first app for live Singapore bus arrivals on LTA DataMall. Stop search and live arrivals work locally, with 226 tests. Accounts and favourites are in progress.</span>
+          <span>A mobile-first app for live Singapore bus arrivals on LTA DataMall. Stop search, nearby stops, live arrivals, Google sign-in and saved stops are live, with 380 tests. The installable app and “leave now” alerts are next.</span>
           <ul class="tags" aria-label="Tech stack"><li>Next.js</li><li>Express</li><li>TypeScript</li><li>Redis</li><li>PostgreSQL</li></ul>
-          <a class="pill light btn" href="https://github.com/EthanYap123/sg-transit-companion" target="_blank" rel="noopener">Source code ↗</a>
+          <span class="building-links"><a class="pill dark btn" href="https://sg-transit-companion.vercel.app/" target="_blank" rel="noopener">Live app ↗</a><a class="pill light btn" href="https://github.com/EthanYap123/sg-transit-companion" target="_blank" rel="noopener">Source code ↗</a></span>
         </li>
       </ul>
     </div>
@@ -508,14 +510,14 @@ footer div { display: flex; gap: 20px; }
       <div class="about-copy">
         <span class="label">About me</span>
         <h2 class="h2" id="about-title">Hi, I’m Ethan.</h2>
-        <p>I’m a Year 2 Information Technology student at Singapore Polytechnic, minoring in Business. I’ve been building things since primary school, when I started robotics, and robotics is what earned me a Direct School Admission place at Maris Stella High School.</p>
+        <p>I’m a Year 2 Information Technology student at Singapore Polytechnic, minoring in Business Management. I’ve been building things since primary school, when I started robotics, and robotics is what earned me a Direct School Admission place at Maris Stella High School.</p>
         <p>There I mentored juniors in the Robotics &amp; Programming Club and represented the school at the international Perse Coding Team Challenge, earning a Merit Award in 2023. That’s when I knew I wanted to go into software development.</p>
         <p>Now I build full apps end to end: designing the database, writing the API, making the interface clear and getting it live where people can use it. I also go back to my Year 1 projects and rebuild them properly, fixing the security gaps and shortcuts I didn’t know to look for back then.</p>
-        <p>Away from the keyboard, I’ve worked part-time on busy kitchen lines, emceed school events and volunteered at community events of 100+ people.</p>
+        <p>Away from the keyboard, I’ve worked part-time serving tables and on busy kitchen lines, emceed school events and volunteered at community events of 100+ people.</p>
         <dl class="about-facts">
           <div><dt>Based in</dt><dd>Singapore</dd></div>
           <div><dt>Studying</dt><dd>Diploma in IT, Year 2</dd></div>
-          <div><dt>Minor</dt><dd>Business</dd></div>
+          <div><dt>Minor</dt><dd>Business Management</dd></div>
           <div><dt>Languages</dt><dd>English, Mandarin</dd></div>
           <div><dt>Looking for</dt><dd>44-week software engineering internship, 15 Mar 2027 – 14 Jan 2028</dd></div>
         </dl>
@@ -614,7 +616,7 @@ footer div { display: flex; gap: 20px; }
       <li class="card"><strong>Leadership &amp; mentoring</strong><span>Class Chairman and Peer Supporter, mentored juniors in the Robotics &amp; Programming Club, and now help run workshops in SP’s Apple Developers Society and SEED.</span><span class="proof"><a href="#leadership">Leadership</a></span></li>
       <li class="card"><strong>Initiative</strong><span>Built five projects outside class, rebuilt my Year 1 work and put every web project online as a free live demo.</span><span class="proof"><a href="#work">Projects</a></span></li>
       <li class="card"><strong>Learning from feedback</strong><span>Ran usability tests on MyLearningAI and changed the design where testers got stuck.</span><span class="proof"><a href="#p-mylearning">MyLearningAI</a></span></li>
-      <li class="card"><strong>Customer focus</strong><span>Served high-volume crowds at the register and barista station, and ran registration for community events of 100+ people.</span><span class="proof"><a href="#jobs">Work experience</a><a href="#leadership">Community service</a></span></li>
+      <li class="card"><strong>Customer focus</strong><span>Served diners at their tables and high-volume crowds at the register and barista station, and ran registration for community events of 100+ people.</span><span class="proof"><a href="#jobs">Work experience</a><a href="#leadership">Community service</a></span></li>
     </ul>
   </section>
 
@@ -631,8 +633,8 @@ footer div { display: flex; gap: 20px; }
         <div class="cv-items">
           <div class="cv-item">
             <div class="cv-top"><h4>Singapore Polytechnic</h4><span class="meta">Apr 2025 – Apr 2028 (expected)</span></div>
-            <p class="sub">Diploma in Information Technology (Software and Applications), Minor in Business · <strong>Cumulative GPA 3.43 / 4.00</strong></p>
-            <p>Key modules: Back-End Web Development, Java Programming, Continuous Integration and Continuous Delivery, Design for User Interaction</p>
+            <p class="sub">Diploma in Information Technology (Software and Applications), Minor in Business Management · <strong>Cumulative GPA 3.43 / 4.00</strong></p>
+            <p>Key modules: J2EE Application Development, Java Programming, Secure Coding, Database Systems, Back-End Web Development, Continuous Integration and Continuous Delivery, Design for User Interaction</p>
           </div>
           <div class="cv-item">
             <div class="cv-top"><h4>Maris Stella High School</h4><span class="meta">2021 – 2024</span></div>
@@ -644,6 +646,12 @@ footer div { display: flex; gap: 20px; }
       <div class="cv-row" id="jobs">
         <h3 class="label">Work experience</h3>
         <div class="cv-items">
+          <div class="cv-item">
+            <div class="cv-top"><h4>Saizeriya Singapore <span>· Food Server (part-time)</span></h4><span class="meta">Aug 2026 – Oct 2026</span></div>
+            <ul>
+              <li>Served tables and relayed orders between diners and the kitchen during busy meal periods.</li>
+            </ul>
+          </div>
           <div class="cv-item">
             <div class="cv-top"><h4>Two Men Bagel House <span>· Line Chef (part-time)</span></h4><span class="meta">Feb 2025 – Apr 2026</span></div>
             <ul>
@@ -868,9 +876,9 @@ const SKILLS = [
   { group: 'Backend & APIs', items: [
     ['Node.js & Express', ['pokemon','incident','retail']], ['FastAPI', ['rag','trend']], ['REST API design', ['pokemon','snippet','rag']],
     ['WebSockets', ['incident']], ['JWT & bcrypt auth', ['pokemon','steady']], ['Job queues & schedulers', ['snippet','trend']],
-    ['Spring Boot', 'Slotted, in progress'] ] },
+    ['JSP & Servlets', 'J2EE module'], ['Spring Boot', 'Slotted, in progress'] ] },
   { group: 'Data & AI', items: [
-    ['PostgreSQL & pgvector', ['snippet','pokemon','incident','steady']], ['SQLite', ['trend']], ['pandas & ETL pipelines', ['trend']],
+    ['PostgreSQL & pgvector', ['snippet','pokemon','incident','steady']], ['MySQL', 'Pokémon, Year 1 version'], ['SQLite', ['trend']], ['pandas & ETL pipelines', ['trend']],
     ['Embeddings, RAG & ChromaDB', ['rag','snippet']], ['LLM APIs (Gemini)', ['snippet','rag']], ['Sentiment analysis', ['trend']] ] },
   { group: 'Frontend', items: [
     ['React & Next.js', ['incident','snippet','trend']], ['Tailwind CSS & Bootstrap 5', ['incident','snippet','wellness']], ['Web Components', ['retail']],
