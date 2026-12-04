@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Slotted: Facility Booking System · Case study · Ethan Yap</title>
+<meta name="description" content="How Ethan Yap built Slotted, a room booking system with Spring Boot 3, PostgreSQL and React: an exclusion constraint against double bookings, concurrency tests, waitlists, QR check-in and CI/CD.">
+<meta name="theme-color" content="#f5f2ec">
+<link rel="canonical" href="https://ethanyap123.github.io/portfolio/work/slotted.html">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<script src="../assets/ci-status.js" defer></script>
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://ethanyap123.github.io/portfolio/work/slotted.html">
+<meta property="og:title" content="Slotted: Facility Booking System · Case study">
+<meta property="og:description" content="How Ethan Yap built Slotted, a room booking system with Spring Boot 3, PostgreSQL and React: an exclusion constraint against double bookings, concurrency tests, waitlists, QR check-in and CI/CD.">
+<meta property="og:image" content="https://ethanyap123.github.io/portfolio/assets/slotted-booking-system.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500&display=swap" onload="this.onload=null;this.rel='stylesheet'">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500&display=swap"></noscript>
+<link rel="stylesheet" href="../assets/case-study.css">
+</head>
+<body>
+<a class="skip" href="#content">Skip to content</a>
+<header class="site-header">
+  <nav aria-label="Main">
+    <a href="../" class="brand"><span class="mark" aria-hidden="true">E</span><span>Ethan Yap</span></a>
+    <div class="nav-links">
+      <a href="../#work">Work</a>
+      <a href="../#about" class="hide-sm">About</a>
+      <a href="../#contact" class="pill dark">Contact</a>
+    </div>
+  </nav>
+</header>
+
+<main class="wrap" id="content">
+  <p class="crumbs"><a href="../#p-slotted">Work</a> / Case study 07</p>
+  <header class="cs-head">
+    <span class="label">Case study · Personal project</span>
+    <h1>Slotted: Facility Booking System</h1>
+    <p class="lede">A booking system for study rooms, sports courts and meeting rooms. Students book and check in, managers run their rooms, and the database makes sure no slot is ever given out twice.</p>
+    <dl class="facts">
+      <div><dt>Role</dt><dd>Solo: design docs, API, web app and CI/CD</dd></div>
+      <div><dt>When</dt><dd>Built Oct – Nov 2026, in phases</dd></div>
+      <div><dt>Size</dt><dd>3 roles, 8 ADRs, 316 API tests on a real Postgres</dd></div>
+      <div><dt>Hosting</dt><dd>Vercel, Render and Neon, with staging and production</dd></div>
+    </dl>
+    <div class="actions">
+      <a class="pill dark btn" href="https://slotted-pearl.vercel.app/" target="_blank" rel="noopener">Live app ↗</a>
+      <a class="pill light btn" href="https://github.com/EthanYap123/slotted" target="_blank" rel="noopener">Source code ↗</a>
+      <a class="pill light btn ci-pill" data-ci="slotted/actions/workflows/ci.yml" href="https://github.com/EthanYap123/slotted/actions/workflows/ci.yml" target="_blank" rel="noopener" title="Latest GitHub Actions run on main"><span class="ci-dot" aria-hidden="true"></span><span class="ci-text">CI</span> ↗</a>
+    </div>
+  </header>
+
+  <a class="frame" href="https://slotted-pearl.vercel.app/" target="_blank" rel="noopener" tabindex="-1">
+    <span class="frame-bar" aria-hidden="true"><i></i><i></i><i></i><span class="frame-url">slotted-pearl.vercel.app</span></span>
+    <img src="../assets/slotted-booking-system.jpg" alt="Booking timeline for Library Level 3 on Sat 5 Dec, with booked slots hatched across five rooms and the student’s own booking ticked in Study Room 1" width="800" height="500">
+  </a>
+
+  <div class="cs-body">
+    <nav class="toc" aria-label="On this page">
+      <span class="label">On this page</span>
+      <ol>
+        <li><a href="#problem">The problem</a></li>
+        <li><a href="#role">My role</a></li>
+        <li><a href="#stack">Stack</a></li>
+        <li><a href="#architecture">Architecture</a></li>
+        <li><a href="#hard-part">The hard part</a></li>
+        <li><a href="#testing">What I tested</a></li>
+        <li><a href="#shipping">How it ships</a></li>
+        <li><a href="#next">What I’d do next</a></li>
+      </ol>
+    </nav>
+
+    <div class="prose">
+      <section id="problem" aria-labelledby="problem-h">
+        <h2 id="problem-h">The problem</h2>
+        <p>Shared rooms like study rooms and sports courts are easy to book on paper and hard to book fairly. I wanted to build a booking system that handles the awkward parts properly: two people clicking the same slot at once, people who book and never show up, and freed slots going to whoever is waiting.</p>
+        <p>The one promise it had to keep: a confirmed booking is never shared.</p>
+      </section>
+
+      <section id="role" aria-labelledby="role-h">
+        <h2 id="role-h">My role</h2>
+        <p>A personal project, built alone in phases. I wrote the requirements, data model, OpenAPI contract and decision records first, then built the Spring Boot API, the React app for students, managers and admins, and the CI/CD pipeline. Every change went through a pull request with required checks.</p>
+      </section>
+
+      <section id="stack" aria-labelledby="stack-h">
+        <h2 id="stack-h">Stack</h2>
+        <dl class="stack">
+          <div><dt>API</dt><dd>Spring Boot 3.5 on Java 21, Spring Security with JWT, Maven</dd></div>
+          <div><dt>Database</dt><dd>PostgreSQL 17 with Flyway migrations, on Neon</dd></div>
+          <div><dt>Web</dt><dd>React 19 and TypeScript on Vite, with TanStack Query and React Router</dd></div>
+          <div><dt>Email</dt><dd>Brevo, through an outbox table</dd></div>
+          <div><dt>Testing</dt><dd>JUnit with Testcontainers Postgres, ArchUnit, JaCoCo; Vitest and Testing Library for the web app</dd></div>
+          <div><dt>Delivery</dt><dd>Docker, GitHub Actions, GitHub Container Registry, Render, Vercel</dd></div>
+        </dl>
+      </section>
+
+      <section id="architecture" aria-labelledby="architecture-h">
+        <h2 id="architecture-h">Architecture</h2>
+        <p>The web app is a static build on Vercel that calls the API directly. The API holds every business rule and is stateless, so any copy of it can serve any request. Postgres is the source of truth and enforces the rules that matter most itself.</p>
+        <figure class="diagram">
+          <div class="diagram-scroll" tabindex="0" role="region" aria-label="Architecture diagram, scrolls sideways on small screens">
+            <img src="../assets/diagrams/slotted.svg" alt="Architecture: the browser uses the React and TypeScript web app on Vercel, which calls the Spring Boot API on Render with a JWT. The API writes to PostgreSQL 17 on Neon, where an exclusion constraint refuses overlapping bookings. Emails go through an outbox to Brevo. GitHub Actions runs CI, deploys and an hourly maintenance sweep." width="1040" height="470" loading="lazy">
+          </div>
+          <figcaption>Time-based rules such as no-shows are worked out from the clock on every request, so answers stay right even if the hourly sweep is late. <a href="../assets/diagrams/slotted.svg">Open the diagram full size</a>.</figcaption>
+        </figure>
+      </section>
+
+      <section id="hard-part" aria-labelledby="hard-part-h">
+        <h2 id="hard-part-h">The hard part: two people, one slot</h2>
+        <p>The obvious way to stop double bookings is to check for an overlap, then insert. But two requests can both check, both see a free slot and both insert. A unique index doesn’t help either, because overlap is about time ranges: 10:00–11:00 and 10:30–11:30 clash but start at different times.</p>
+        <p>So the database enforces it. Each booking has a time range column, and an <strong>exclusion constraint</strong> refuses any active booking whose range overlaps another in the same room. Cancelled and no-show bookings stop counting, but keep their history.</p>
+        <p class="code-label"><code>api/src/main/resources/db/migration/V4__create_bookings.sql</code></p>
+<pre><code><span class="c">-- The guarantee: no two active bookings for one room overlap in time.</span>
+<span class="k">CONSTRAINT</span> booking_no_overlap
+    <span class="k">EXCLUDE USING</span> gist (room_id <span class="k">WITH</span> =, slot <span class="k">WITH</span> &amp;&amp;)
+    <span class="k">WHERE</span> (status <span class="k">IN</span> ('CONFIRMED', 'CHECKED_IN'))</code></pre>
+        <h3>When the tests found a deadlock</h3>
+        <p>I expected the losers of a race to get a clean “slot taken”. My concurrency test, with 16 students booking the same slot at once, showed something else. There was always exactly one booking, so the guarantee held, but in one run 13 of the 15 losing requests failed with a 500. The inserts were waiting on each other and Postgres was killing them as deadlocks. Retrying didn’t help, because the retries joined the same queue.</p>
+        <p>The fix was to make bookings take turns. Each booking now locks the student’s row (for quotas), then the room’s row, always in that order, so two bookings can never wait on each other in a circle. The second request waits for the first, sees its booking, and gets a clear <code>409 SLOT_TAKEN</code> with an offer to join the waitlist. The constraint stays as the real guarantee for anything that skips the lock.</p>
+        <p class="code-label"><code>BookingService.java</code> (shortened)</p>
+<pre><code><span class="k">@Transactional</span>
+<span class="k">public</span> BookingView create(UUID userId, NewBooking request) {
+  <span class="k">var</span> user = lookup.lockActiveUser(userId);   <span class="c">// 1. the student (quotas)</span>
+  <span class="k">var</span> room = lookup.lockRoom(request.roomId()); <span class="c">// 2. then the room</span>
+  queue.settle(room.getId(), now);              <span class="c">// mark overdue no-shows</span>
+  BookingRules.check(...);                      <span class="c">// every rule, its own error code</span>
+  <span class="k">if</span> (queue.isTaken(room.getId(), start, end, now)) <span class="k">throw</span> slotTaken(...);
+  <span class="k">return</span> insert(bookings, booking);             <span class="c">// the constraint has the last word</span>
+}</code></pre>
+      </section>
+
+      <section id="testing" aria-labelledby="testing-h">
+        <h2 id="testing-h">What I tested</h2>
+        <ul>
+          <li><strong>316 API tests</strong>, with the integration tests running against a real Postgres 17 in Testcontainers, in a non-Singapore time zone so time zone bugs show up.</li>
+          <li><strong>Concurrency tests:</strong> 16 students racing for one slot always end with exactly one booking (repeated three times), partly overlapping races never leave overlapping rows, one student’s 5 parallel requests never beat the 3-booking quota, and raw SQL that tries to double book is refused.</li>
+          <li><strong>Quality gates</strong> in <code>mvnw verify</code>: at least 80% line and 70% branch coverage, ArchUnit rules for layers and for using an injected clock, Checkstyle and formatting.</li>
+          <li><strong>Web tests</strong> with Vitest and Testing Library, plus ESLint, strict TypeScript and a production build.</li>
+        </ul>
+      </section>
+
+      <section id="shipping" aria-labelledby="shipping-h">
+        <h2 id="shipping-h">How it ships</h2>
+        <ul>
+          <li><strong>CI:</strong> <a href="https://github.com/EthanYap123/slotted/actions/workflows/ci.yml">GitHub Actions</a> runs the API build and tests, the web checks, a Docker Compose smoke test and a gitleaks scan, all rolled into one required check on <code>main</code>.</li>
+          <li><strong>CD:</strong> a commit that passes CI on <code>main</code> is deployed to staging. Publishing a release sends the same Docker image, by digest, to production without rebuilding it. Each deploy waits until the API reports the new commit and is healthy, then deploys the web app and checks deep links and CORS.</li>
+          <li><strong>Hosting:</strong> free plans on Render, Neon and Vercel. The API sleeps when idle, so the web app shows a “waking the server” message on the first visit.</li>
+        </ul>
+      </section>
+
+      <section id="next" aria-labelledby="next-h">
+        <h2 id="next-h">What I’d do next</h2>
+        <ul>
+          <li>Turn on real email in production and add a demo account for each role, so visitors can try the manager and admin screens.</li>
+          <li>Write authorisation tests for every endpoint and do an OWASP Top 10 review.</li>
+          <li>Tag the first full release with release notes.</li>
+        </ul>
+      </section>
+    </div>
+  </div>
+
+  <nav class="pager" aria-label="More case studies">
+    <a href="pulse.html"><span class="label">← Previous</span><strong>Pulse: Uptime Monitor</strong></a>
+    <a class="next" href="transit.html"><span class="label">Next case study →</span><strong>SG Transit Companion</strong></a>
+  </nav>
+</main>
+
+<footer>
+  <span>© 2026 Yap Kai Jun Ethan</span>
+  <div><a href="https://github.com/EthanYap123/portfolio" target="_blank" rel="noopener">Site source ↗</a><a href="#content">Back to top ↑</a></div>
+</footer>
+</body>
+</html>

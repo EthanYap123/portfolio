@@ -466,7 +466,7 @@ footer div { display: flex; gap: 20px; }
         <span class="label">Selected work</span>
         <h2 class="h2" id="work-title">Projects you can open and try.</h2>
       </div>
-      <p class="section-intro">Five in-depth builds and five smaller ones. Each card shows the stack, the numbers, a live demo and the lesson I took from it. Open “How I built it” for the details.</p>
+      <p class="section-intro">Thirteen projects, eight of them with a full case study. Each card shows the stack, the numbers, a live demo and the lesson I took from it. Open “How I built it” for the details.</p>
     </div>
     <div class="toolbar">
       <div class="filters" id="filters" role="group" aria-label="Filter projects by type"></div>
@@ -590,7 +590,7 @@ footer div { display: flex; gap: 20px; }
       <li class="card"><strong>Time management</strong><span>A working build seven days before every deadline, while holding a part-time job alongside my diploma.</span><span class="proof"><a href="#how">How I work</a><a href="#jobs">Work experience</a></span></li>
       <li class="card"><strong>Working under pressure</strong><span>Kept orders accurate and moving on busy kitchen lines, through peak service and the festive rush.</span><span class="proof"><a href="#jobs">Work experience</a></span></li>
       <li class="card"><strong>Leadership &amp; mentoring</strong><span>Class Chairman and Peer Supporter, mentored juniors in the Robotics &amp; Programming Club, and now help run workshops in SP’s Apple Developers Society and SEED.</span><span class="proof"><a href="#leadership">Leadership</a></span></li>
-      <li class="card"><strong>Initiative</strong><span>Built five projects outside class, rebuilt my Year 1 work and put every web project online as a free live demo.</span><span class="proof"><a href="#work">Projects</a></span></li>
+      <li class="card"><strong>Initiative</strong><span>Built eight projects outside class, rebuilt my Year 1 work and put every web project online as a free live demo.</span><span class="proof"><a href="#work">Projects</a></span></li>
       <li class="card"><strong>Learning from feedback</strong><span>Ran usability tests on MyLearningAI and changed the design where testers got stuck.</span><span class="proof"><a href="#p-mylearning">MyLearningAI</a></span></li>
       <li class="card"><strong>Customer focus</strong><span>Served diners at their tables and high-volume crowds at the register and barista station, and ran registration for community events of 100+ people.</span><span class="proof"><a href="#jobs">Work experience</a><a href="#leadership">Community service</a></span></li>
     </ul>
@@ -796,7 +796,7 @@ const PROJECTS = [
     ],
     stack: ['Next.js','Fastify','Prisma','Cloudflare Workers','PostgreSQL','Neon','Vitest','Playwright'],
     img: 'assets/pulse-uptime-monitor.jpg', alt: 'Public status page reading “All systems operational”, with the Portfolio and SG Transit API monitors marked up',
-    ci: 'pulse/actions/workflows/ci.yml',
+    case: 'work/pulse.html', ci: 'pulse/actions/workflows/ci.yml',
     repo: 'https://github.com/EthanYap123/pulse', live: 'https://pulse-eta-sage.vercel.app/' },
 
   { id: 'slotted', short: 'Slotted', title: 'Slotted: Facility Booking System', kind: 'Personal project', tags: ['fullstack','java'],
@@ -810,7 +810,7 @@ const PROJECTS = [
     ],
     stack: ['Java 21','Spring Boot','PostgreSQL','Flyway','React','TypeScript','Testcontainers','Docker'],
     img: 'assets/slotted-booking-system.jpg', alt: 'Booking timeline for Library Level 3 on Sat 5 Dec, with booked slots hatched across five rooms and the student’s own booking ticked in Study Room 1',
-    ci: 'slotted/actions/workflows/ci.yml',
+    case: 'work/slotted.html', ci: 'slotted/actions/workflows/ci.yml',
     repo: 'https://github.com/EthanYap123/slotted', live: 'https://slotted-pearl.vercel.app/' },
 
   { id: 'transit', short: 'SG Transit', title: 'SG Transit Companion', kind: 'Personal project', tags: ['fullstack'],
@@ -824,7 +824,7 @@ const PROJECTS = [
     ],
     stack: ['Next.js','Express','TypeScript','Redis','PostgreSQL','Prisma','Vitest','Docker'],
     img: 'assets/sg-transit-companion.jpg', alt: 'Live arrivals at Hotel Grand Pacific bus stop, with the next three buses for service 2, their crowding and bus type',
-    ci: 'sg-transit-companion/actions/workflows/ci.yml',
+    case: 'work/transit.html', ci: 'sg-transit-companion/actions/workflows/ci.yml',
     repo: 'https://github.com/EthanYap123/sg-transit-companion', live: 'https://sg-transit-companion.vercel.app/' },
 
   { id: 'mylearning', short: 'MyLearningAI', title: 'MyLearningAI Study App', kind: 'Group project', tags: ['frontend'],

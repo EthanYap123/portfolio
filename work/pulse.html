@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pulse: Uptime Monitor · Case study · Ethan Yap</title>
+<meta name="description" content="How Ethan Yap built Pulse, an uptime monitor with public status pages, on Cloudflare Workers, Durable Objects, Fastify, Prisma, Neon Postgres and Next.js, and kept it inside free-tier limits.">
+<meta name="theme-color" content="#f5f2ec">
+<link rel="canonical" href="https://ethanyap123.github.io/portfolio/work/pulse.html">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<script src="../assets/ci-status.js" defer></script>
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://ethanyap123.github.io/portfolio/work/pulse.html">
+<meta property="og:title" content="Pulse: Uptime Monitor · Case study">
+<meta property="og:description" content="How Ethan Yap built Pulse, an uptime monitor with public status pages, on Cloudflare Workers, Durable Objects, Fastify, Prisma, Neon Postgres and Next.js, and kept it inside free-tier limits.">
+<meta property="og:image" content="https://ethanyap123.github.io/portfolio/assets/pulse-uptime-monitor.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500&display=swap" onload="this.onload=null;this.rel='stylesheet'">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500&display=swap"></noscript>
+<link rel="stylesheet" href="../assets/case-study.css">
+</head>
+<body>
+<a class="skip" href="#content">Skip to content</a>
+<header class="site-header">
+  <nav aria-label="Main">
+    <a href="../" class="brand"><span class="mark" aria-hidden="true">E</span><span>Ethan Yap</span></a>
+    <div class="nav-links">
+      <a href="../#work">Work</a>
+      <a href="../#about" class="hide-sm">About</a>
+      <a href="../#contact" class="pill dark">Contact</a>
+    </div>
+  </nav>
+</header>
+
+<main class="wrap" id="content">
+  <p class="crumbs"><a href="../#p-pulse">Work</a> / Case study 06</p>
+  <header class="cs-head">
+    <span class="label">Case study · Personal project</span>
+    <h1>Pulse: Uptime Monitor &amp; Status Pages</h1>
+    <p class="lede">Pulse checks websites and APIs every five minutes, opens an incident when one goes down, posts to Discord and keeps a public status page with 90 days of uptime, all on free hosting.</p>
+    <dl class="facts">
+      <div><dt>Role</dt><dd>Solo: design docs, API, checker, web app and CI/CD</dd></div>
+      <div><dt>When</dt><dd>Built Oct – Dec 2026, in phases</dd></div>
+      <div><dt>Size</dt><dd>3 apps + a shared package, 4 ADRs, 330 unit tests, integration tests on Postgres, 12 Playwright tests</dd></div>
+      <div><dt>Hosting</dt><dd>Vercel, Render, Cloudflare Workers and Neon, all free tiers</dd></div>
+    </dl>
+    <div class="actions">
+      <a class="pill dark btn" href="https://pulse-eta-sage.vercel.app/" target="_blank" rel="noopener">Live app ↗</a>
+      <a class="pill light btn" href="https://github.com/EthanYap123/pulse" target="_blank" rel="noopener">Source code ↗</a>
+      <a class="pill light btn ci-pill" data-ci="pulse/actions/workflows/ci.yml" href="https://github.com/EthanYap123/pulse/actions/workflows/ci.yml" target="_blank" rel="noopener" title="Latest GitHub Actions run on main"><span class="ci-dot" aria-hidden="true"></span><span class="ci-text">CI</span> ↗</a>
+    </div>
+  </header>
+
+  <a class="frame" href="https://pulse-eta-sage.vercel.app/" target="_blank" rel="noopener" tabindex="-1">
+    <span class="frame-bar" aria-hidden="true"><i></i><i></i><i></i><span class="frame-url">pulse-eta-sage.vercel.app</span></span>
+    <img src="../assets/pulse-uptime-monitor.jpg" alt="Public status page reading “All systems operational”, with the Portfolio and SG Transit API monitors marked up" width="800" height="500">
+  </a>
+
+  <div class="cs-body">
+    <nav class="toc" aria-label="On this page">
+      <span class="label">On this page</span>
+      <ol>
+        <li><a href="#problem">The problem</a></li>
+        <li><a href="#role">My role</a></li>
+        <li><a href="#stack">Stack</a></li>
+        <li><a href="#architecture">Architecture</a></li>
+        <li><a href="#hard-part">The hard part</a></li>
+        <li><a href="#testing">What I tested</a></li>
+        <li><a href="#shipping">How it ships</a></li>
+        <li><a href="#next">What I’d do next</a></li>
+      </ol>
+    </nav>
+
+    <div class="prose">
+      <section id="problem" aria-labelledby="problem-h">
+        <h2 id="problem-h">The problem</h2>
+        <p>My projects run on free hosting, and nothing tells me when one of them goes down. I wanted a tool that checks sites on a schedule, posts to Discord when something breaks and gives each project a status page anyone can open.</p>
+        <p>I set myself two rules: it had to cost nothing to run, and it had to be honest. An incident should start at the first failed check, not the third, and one outage should send one alert, not five.</p>
+      </section>
+
+      <section id="role" aria-labelledby="role-h">
+        <h2 id="role-h">My role</h2>
+        <p>A personal project, built alone in phases. I wrote the requirements, the architecture and the decision records first, then built the API, the checker, the web app and the CI/CD pipeline, with every change going through a pull request and required checks.</p>
+      </section>
+
+      <section id="stack" aria-labelledby="stack-h">
+        <h2 id="stack-h">Stack</h2>
+        <dl class="stack">
+          <div><dt>Web</dt><dd>Next.js on Vercel: the dashboard and public status pages</dd></div>
+          <div><dt>API</dt><dd>Fastify and Prisma in a Docker image on Render, with argon2id passwords, 15-minute access tokens and refresh tokens</dd></div>
+          <div><dt>Checker</dt><dd>A Cloudflare Worker on a 5-minute cron, with Durable Objects that keep state in SQLite</dd></div>
+          <div><dt>Database</dt><dd>PostgreSQL on Neon</dd></div>
+          <div><dt>Shared code</dt><dd><code>packages/shared</code>: types, Zod schemas, the monitor state machine and uptime maths</dd></div>
+          <div><dt>Testing</dt><dd>Vitest (unit and integration), Playwright end to end, k6 load tests</dd></div>
+          <div><dt>Delivery</dt><dd>pnpm and Turborepo monorepo, GitHub Actions, GitHub Container Registry</dd></div>
+        </dl>
+      </section>
+
+      <section id="architecture" aria-labelledby="architecture-h">
+        <h2 id="architecture-h">Architecture</h2>
+        <p>The rule that shaped everything: the database has to sleep most of the time, and status pages must never wait for a sleeping server. So the checker keeps its own state on Cloudflare and only writes to Postgres when it has to.</p>
+        <figure class="diagram">
+          <div class="diagram-scroll" tabindex="0" role="region" aria-label="Architecture diagram, scrolls sideways on small screens">
+            <img src="../assets/diagrams/pulse.svg" alt="Architecture: the browser uses the Next.js web app on Vercel. The web app calls the Fastify and Prisma API on Render, which stores data in Neon Postgres and syncs monitor config to the checker. The checker, a Cloudflare Worker with Durable Objects, runs HTTP checks on monitored URLs, sends Discord alerts, flushes results to Postgres hourly and serves status page data to the web app." width="1040" height="470" loading="lazy">
+          </div>
+          <figcaption>Raw checks are kept 7 days, hourly rollups 30 days, and daily rollups and resolved incidents 400 days. <a href="../assets/diagrams/pulse.svg">Open the diagram full size</a>.</figcaption>
+        </figure>
+      </section>
+
+      <section id="hard-part" aria-labelledby="hard-part-h">
+        <h2 id="hard-part-h">The hard part: making it fit for free</h2>
+        <p>My first plan was simple: every five minutes, check each URL and save the result to Postgres. Then I did the maths. Neon’s free plan gives 100 compute hours a month and sleeps after five idle minutes. A write every five minutes means it never sleeps, which is about 182 hours a month. The database would run out around day 16.</p>
+        <p>So checks run inside five <strong>shard Durable Objects</strong>. Each one keeps its monitors’ config, their current state and a buffer of results in its own SQLite. Postgres is written once an hour, when the buffer is flushed, and straight away only when an incident opens or closes, which is rare. Status pages read a snapshot rebuilt every hour, so they keep working even when the API and the database are both asleep.</p>
+        <h3>One outage, one incident</h3>
+        <p>Whether a monitor is up or down is decided by a small state machine. It opens an incident after the monitor’s threshold of failed checks in a row (3 by default) but dates it from the <strong>first</strong> failure, so durations are honest. It closes after two successes in a row. Because it’s a pure function, it lives in the shared package and is tested once.</p>
+        <p class="code-label"><code>packages/shared/src/monitor-state.ts</code> (shortened)</p>
+<pre><code><span class="k">const</span> failures = state.consecutiveFailures + 1;
+<span class="k">if</span> (isIncidentOpen) {
+  <span class="c">// Still down: the incident stays open with its start time.</span>
+  <span class="k">return</span> { state: { ...state, status: 'down', consecutiveFailures: failures } };
+}
+<span class="k">const</span> firstFailureAt = state.firstFailureAt ?? at;
+<span class="k">if</span> (failures &gt;= threshold) {
+  <span class="k">return</span> {
+    state: { status: 'down', consecutiveFailures: failures, firstFailureAt },
+    event: { type: 'incident_opened', startedAt: firstFailureAt },
+  };
+}
+<span class="k">return</span> { state: { status: 'failing', consecutiveFailures: failures, firstFailureAt } };</code></pre>
+        <p>Duplicate alerts are blocked in layers. A Durable Object handles one tick at a time, so two checks can’t both open an incident. A partial unique index allows only one open incident per monitor. Each alert is saved to an outbox with a unique key before it’s sent, and a cooldown stops a flapping monitor from spamming Discord.</p>
+      </section>
+
+      <section id="testing" aria-labelledby="testing-h">
+        <h2 id="testing-h">What I tested</h2>
+        <ul>
+          <li><strong>330 unit tests</strong> across the API, the checker, the web app and the shared package, including every path through the state machine, alert cooldowns and URL checks that block private and cloud metadata addresses.</li>
+          <li><strong>Integration tests on a real Postgres</strong> for the API and the checker’s SQL: tenant isolation, rollups, retention and incident writes.</li>
+          <li><strong>12 Playwright tests</strong> that run against the built API, checker and web app: from sign-up to a live status page, outages and incidents, sessions, one user never seeing another’s data, and account limits.</li>
+          <li><strong>A k6 load test</strong> for the dashboard API, with a 300 ms p95 target. It showed the monitor list was slow, which led me to fetch live status in parallel and move the Durable Objects closer to Singapore.</li>
+        </ul>
+      </section>
+
+      <section id="shipping" aria-labelledby="shipping-h">
+        <h2 id="shipping-h">How it ships</h2>
+        <ul>
+          <li><strong>CI:</strong> <a href="https://github.com/EthanYap123/pulse/actions/workflows/ci.yml">GitHub Actions</a> runs lint, format, type checks, unit and integration tests, the build, an API Docker image smoke test, the Playwright suite and a gitleaks secret scan on every pull request. <code>main</code> is protected, so nothing merges without them.</li>
+          <li><strong>CD:</strong> every push to <code>main</code> deploys to staging, and publishing a release deploys to production, in order: API image, database migrations, then the API on Render and the checker on Cloudflare, then the web app on Vercel. Migrations must work with the code that’s already running, so a deploy never breaks the live API.</li>
+          <li><strong>Hosting:</strong> everything runs on free plans with no card. The trade-offs are written down: history in Postgres can lag by up to an hour, and the dashboard’s first load can take a minute while Render wakes up. Status pages are never affected.</li>
+        </ul>
+      </section>
+
+      <section id="next" aria-labelledby="next-h">
+        <h2 id="next-h">What I’d do next</h2>
+        <ul>
+          <li>Add rate limits on sign-in and on writes, then tag v1.0.</li>
+          <li>Let the dashboard ask the checker for results that haven’t been flushed yet, so the 24-hour chart isn’t up to an hour behind.</li>
+          <li>Run it on real projects for 30 days and check that no outage was missed and no alert was sent twice.</li>
+        </ul>
+      </section>
+    </div>
+  </div>
+
+  <nav class="pager" aria-label="More case studies">
+    <a href="trend.html"><span class="label">← Previous</span><strong>Tech Trend Sentiment Tracker</strong></a>
+    <a class="next" href="slotted.html"><span class="label">Next case study →</span><strong>Slotted</strong></a>
+  </nav>
+</main>
+
+<footer>
+  <span>© 2026 Yap Kai Jun Ethan</span>
+  <div><a href="https://github.com/EthanYap123/portfolio" target="_blank" rel="noopener">Site source ↗</a><a href="#content">Back to top ↑</a></div>
+</footer>
+</body>
+</html>

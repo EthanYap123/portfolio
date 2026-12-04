@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SG Transit Companion · Case study · Ethan Yap</title>
+<meta name="description" content="How Ethan Yap built SG Transit Companion, a mobile-first app for live Singapore bus arrivals on LTA DataMall, with Next.js, Express, Redis and Postgres: caching, failure handling and free-tier design.">
+<meta name="theme-color" content="#f5f2ec">
+<link rel="canonical" href="https://ethanyap123.github.io/portfolio/work/transit.html">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<script src="../assets/ci-status.js" defer></script>
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://ethanyap123.github.io/portfolio/work/transit.html">
+<meta property="og:title" content="SG Transit Companion · Case study">
+<meta property="og:description" content="How Ethan Yap built SG Transit Companion, a mobile-first app for live Singapore bus arrivals on LTA DataMall, with Next.js, Express, Redis and Postgres: caching, failure handling and free-tier design.">
+<meta property="og:image" content="https://ethanyap123.github.io/portfolio/assets/sg-transit-companion.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500&display=swap" onload="this.onload=null;this.rel='stylesheet'">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500&display=swap"></noscript>
+<link rel="stylesheet" href="../assets/case-study.css">
+</head>
+<body>
+<a class="skip" href="#content">Skip to content</a>
+<header class="site-header">
+  <nav aria-label="Main">
+    <a href="../" class="brand"><span class="mark" aria-hidden="true">E</span><span>Ethan Yap</span></a>
+    <div class="nav-links">
+      <a href="../#work">Work</a>
+      <a href="../#about" class="hide-sm">About</a>
+      <a href="../#contact" class="pill dark">Contact</a>
+    </div>
+  </nav>
+</header>
+
+<main class="wrap" id="content">
+  <p class="crumbs"><a href="../#p-transit">Work</a> / Case study 08</p>
+  <header class="cs-head">
+    <span class="label">Case study · Personal project</span>
+    <h1>SG Transit Companion</h1>
+    <p class="lede">A mobile-first app for live Singapore bus arrivals. Search any stop or find the ones near you, see the next buses with how full they are, and sign in with Google to save your stops.</p>
+    <dl class="facts">
+      <div><dt>Role</dt><dd>Solo: design docs, API, web app and CI/CD</dd></div>
+      <div><dt>When</dt><dd>Built Oct – Nov 2026, in phases</dd></div>
+      <div><dt>Size</dt><dd>About 5,200 bus stops, 5 ADRs, 380 tests</dd></div>
+      <div><dt>Hosting</dt><dd>Vercel, Render, Neon and Upstash, all free tiers</dd></div>
+    </dl>
+    <div class="actions">
+      <a class="pill dark btn" href="https://sg-transit-companion.vercel.app/" target="_blank" rel="noopener">Live app ↗</a>
+      <a class="pill light btn" href="https://github.com/EthanYap123/sg-transit-companion" target="_blank" rel="noopener">Source code ↗</a>
+      <a class="pill light btn ci-pill" data-ci="sg-transit-companion/actions/workflows/ci.yml" href="https://github.com/EthanYap123/sg-transit-companion/actions/workflows/ci.yml" target="_blank" rel="noopener" title="Latest GitHub Actions run on main"><span class="ci-dot" aria-hidden="true"></span><span class="ci-text">CI</span> ↗</a>
+    </div>
+  </header>
+
+  <a class="frame" href="https://sg-transit-companion.vercel.app/" target="_blank" rel="noopener" tabindex="-1">
+    <span class="frame-bar" aria-hidden="true"><i></i><i></i><i></i><span class="frame-url">sg-transit-companion.vercel.app</span></span>
+    <img src="../assets/sg-transit-companion.jpg" alt="Live arrivals at Hotel Grand Pacific bus stop, with the next three buses for service 2, their crowding and bus type" width="800" height="500">
+  </a>
+
+  <div class="cs-body">
+    <nav class="toc" aria-label="On this page">
+      <span class="label">On this page</span>
+      <ol>
+        <li><a href="#problem">The problem</a></li>
+        <li><a href="#role">My role</a></li>
+        <li><a href="#stack">Stack</a></li>
+        <li><a href="#architecture">Architecture</a></li>
+        <li><a href="#hard-part">The hard part</a></li>
+        <li><a href="#testing">What I tested</a></li>
+        <li><a href="#shipping">How it ships</a></li>
+        <li><a href="#next">What I’d do next</a></li>
+      </ol>
+    </nav>
+
+    <div class="prose">
+      <section id="problem" aria-labelledby="problem-h">
+        <h2 id="problem-h">The problem</h2>
+        <p>I wanted a bus app that opens fast, shows only what a commuter needs and doesn’t break when its data source has a bad moment. LTA’s DataMall gives free live arrival data for every stop in Singapore, but it can be slow or down, and users shouldn’t see an error page because of that.</p>
+        <p>It also had to run for free, on servers that sleep when nobody is using them.</p>
+      </section>
+
+      <section id="role" aria-labelledby="role-h">
+        <h2 id="role-h">My role</h2>
+        <p>A personal project, built alone in phases. I wrote the requirements, the architecture, the data model, the API contract and a cost plan first, then built the Express API, the Next.js app and the CI/CD pipeline, with every change going through a pull request and required checks.</p>
+      </section>
+
+      <section id="stack" aria-labelledby="stack-h">
+        <h2 id="stack-h">Stack</h2>
+        <dl class="stack">
+          <div><dt>Web</dt><dd>Next.js App Router and TypeScript on Vercel, with Auth.js for Google sign-in</dd></div>
+          <div><dt>API</dt><dd>Express and TypeScript in a Docker image on Render, with Zod validation and rate limits</dd></div>
+          <div><dt>Data</dt><dd>PostgreSQL on Neon through Prisma, and Redis on Upstash</dd></div>
+          <div><dt>Bus data</dt><dd>LTA DataMall: Bus Arrival v3 and the Bus Stops dataset</dd></div>
+          <div><dt>Testing</dt><dd>Vitest and Supertest, with recorded LTA responses</dd></div>
+          <div><dt>Delivery</dt><dd>npm workspaces, GitHub Actions, GitHub Container Registry</dd></div>
+        </dl>
+      </section>
+
+      <section id="architecture" aria-labelledby="architecture-h">
+        <h2 id="architecture-h">Architecture</h2>
+        <p>The browser calls the API directly for bus data, so Vercel only runs code for sign-in and to swap the session for a short-lived API token. Stop search and nearby stops run on an in-memory index, so people who aren’t signed in never wake the database.</p>
+        <figure class="diagram">
+          <div class="diagram-scroll" tabindex="0" role="region" aria-label="Architecture diagram, scrolls sideways on small screens">
+            <img src="../assets/diagrams/transit.svg" alt="Architecture: the phone browser gets pages and Google sign-in from Next.js on Vercel and calls the Express API on Render directly. The API caches arrivals in memory, calls LTA DataMall with a 5-second timeout, keeps a last-known-good copy in Upstash Redis and uses Neon Postgres for signed-in features." width="1040" height="470" loading="lazy">
+          </div>
+          <figcaption>Sign-in asks Google only for a name and picture, so no email address is ever received, and location is never logged or stored. <a href="../assets/diagrams/transit.svg">Open the diagram full size</a>.</figcaption>
+        </figure>
+      </section>
+
+      <section id="hard-part" aria-labelledby="hard-part-h">
+        <h2 id="hard-part-h">The hard part: never showing a blank screen</h2>
+        <p>LTA updates arrival times every 20 seconds. Asking more often just fetches the same data, and asking for every user would waste calls. So arrivals are cached in memory for 20 seconds, and when lots of people open the same stop at once, they share <strong>one</strong> LTA request instead of each making their own.</p>
+        <p class="code-label"><code>apps/api/src/arrivals/arrivals-service.ts</code> (shortened)</p>
+<pre><code><span class="c">/** Concurrent requests for the same stop share one LTA call. */</span>
+<span class="k">private</span> fetchShared(stopCode: string): Promise&lt;Entry&gt; {
+  <span class="k">const</span> existing = <span class="k">this</span>.inFlight.get(stopCode);
+  <span class="k">if</span> (existing) <span class="k">return</span> existing;
+  <span class="k">const</span> request = (<span class="k">async</span> () =&gt; {
+    <span class="k">const</span> raw = <span class="k">await this</span>.lta.getBusArrival(stopCode);
+    <span class="c">// normalise, keep in memory, save a snapshot to Redis</span>
+  })().finally(() =&gt; <span class="k">this</span>.inFlight.delete(stopCode));
+  <span class="k">this</span>.inFlight.set(stopCode, request);
+  <span class="k">return</span> request;
+}</code></pre>
+        <p>When LTA fails, the app falls back instead of failing. Each call has a 5-second timeout and one retry. After five failures in a row, a circuit breaker stops calling LTA for 30 seconds. Meanwhile the API serves the last good arrivals, from memory or from Redis after a restart, for up to 10 minutes, marked as stale so the app can show how old they are. Only if there’s nothing at all does it return a clear “LTA is unavailable” error.</p>
+        <h3>A refresh bug I only found by measuring</h3>
+        <p>The app refreshed every 20 seconds, which sounded right. But when I logged the data’s age, it went 20 s, 0 s, 20 s, 0 s: every other refresh landed just inside the cache window and got the same data back. Now each refresh is timed from when the data was fetched, 21 seconds later, so every refresh gets new times.</p>
+      </section>
+
+      <section id="testing" aria-labelledby="testing-h">
+        <h2 id="testing-h">What I tested</h2>
+        <ul>
+          <li><strong>380 tests</strong> across the API and the web app, run on every pull request.</li>
+          <li><strong>Recorded LTA responses</strong> for daytime, night-time with no buses, missing second and third buses, and malformed data. CI never calls LTA, so tests don’t depend on someone else’s server.</li>
+          <li><strong>Failure paths:</strong> timeouts, retries, the circuit breaker, stale data, LTA rate limits, Redis being unavailable and the daily Redis command budget.</li>
+          <li><strong>API rules:</strong> Zod validation, one error shape with request IDs, rate limits, and each user only ever seeing their own saved stops.</li>
+        </ul>
+      </section>
+
+      <section id="shipping" aria-labelledby="shipping-h">
+        <h2 id="shipping-h">How it ships</h2>
+        <ul>
+          <li><strong>CI:</strong> <a href="https://github.com/EthanYap123/sg-transit-companion/actions/workflows/ci.yml">GitHub Actions</a> runs lint, format, type checks, tests, the build, a gitleaks secret scan and a Docker Compose health check on every pull request. A separate workflow builds the API image and smoke tests it against a throwaway Postgres.</li>
+          <li><strong>CD:</strong> every merge to <code>main</code> deploys staging and every release tag deploys production. One run pushes the API image, applies migrations, deploys that exact image to Render and the web app to Vercel, then smoke tests stops, search, nearby, sign-in and CORS.</li>
+          <li><strong>Hosting:</strong> all free plans. Render sleeps after 15 minutes, so the app shows a “waking up the server” message and retries. Staging and production share 750 free server hours a month, so there’s no pinger keeping the API awake.</li>
+        </ul>
+      </section>
+
+      <section id="next" aria-labelledby="next-h">
+        <h2 id="next-h">What I’d do next</h2>
+        <ul>
+          <li>Make it an installable app with a service worker that shows the last known arrivals offline.</li>
+          <li>Add “leave now” push alerts, with a Cloudflare Worker cron that wakes the API a few minutes before an alert is due.</li>
+          <li>Add end-to-end tests and an accessibility and performance pass, then tag v1.0.</li>
+        </ul>
+      </section>
+    </div>
+  </div>
+
+  <nav class="pager" aria-label="More case studies">
+    <a href="slotted.html"><span class="label">← Previous</span><strong>Slotted</strong></a>
+    <a class="next" href="../#work"><span class="label">Back →</span><strong>All projects</strong></a>
+  </nav>
+</main>
+
+<footer>
+  <span>© 2026 Yap Kai Jun Ethan</span>
+  <div><a href="https://github.com/EthanYap123/portfolio" target="_blank" rel="noopener">Site source ↗</a><a href="#content">Back to top ↑</a></div>
+</footer>
+</body>
+</html>
